@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: nadc-migration-tracker
+  profiles:
+    active: dev
+
+app:
+  jwt:
+    # Base64-encoded secret — change this in production via NADC_JWT_SECRET env var
+    secret: ${NADC_JWT_SECRET:bmFkYy1taWdyYXRpb24tdHJhY2tlci0yMDI2LWp3dC1zZWNyZXQta2V5LWZvci1oMjU2}
+    expiration-ms: 28800000  # 8 hours
+
+server:
+  port: 8080
+
+---
+# Dev profile: H2 in-memory, data resets on restart
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:tracker;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    database-platform: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+---
+# Prod profile: Oracle — set env vars before starting
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${ORACLE_DB_URL}
+    username: ${ORACLE_DB_USERNAME}
+    password: ${ORACLE_DB_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.OracleDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/oracle

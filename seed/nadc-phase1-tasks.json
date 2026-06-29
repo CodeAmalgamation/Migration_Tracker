@@ -1,0 +1,442 @@
+{
+  "phases": [
+    {
+      "phase": 1,
+      "tasks": [
+        {
+          "title": "Infrastructure & Provisioning",
+          "description": "Provision all compute, networking, and storage resources in NADC Primary and DR",
+          "priority": "CRITICAL",
+          "subtasks": [
+            {
+              "title": "Request GTI to provision 6 RHEL 9+ VMs in NADC (2 PDE, 2 CBIS, 2 DaaS)",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Request GTI to provision 4 landing pad servers in NADC",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Request GTI to provision load balancer in NADC",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Provision 7 NAS mounts in NADC, guarded by Vormetric",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Request GTI to provision 6 RHEL 9+ VMs in NADC DR (2 PDE, 2 CBIS, 2 DaaS)",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Request GTI to provision 4 landing pad servers in NADC DR",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Request GTI to provision load balancer in NADC DR",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Provision 7 NAS mounts in NADC DR, guarded by Vormetric",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        },
+        {
+          "title": "Configuration & Setup",
+          "description": "Run configuration blueprints and directory scripts on all provisioned NADC hosts",
+          "priority": "CRITICAL",
+          "dependencies": [
+            "Infrastructure & Provisioning"
+          ],
+          "subtasks": [
+            {
+              "title": "Run configuration blueprint on NADC hosts (libraries, tools, memory, directory permissions)",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Run configuration blueprint on NADC DR hosts",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Run directory creation scripts for the NFS mounts on both Primary and DR",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        },
+        {
+          "title": "Functional Accounts",
+          "description": "Create and onboard all functional accounts required for NADC Primary and DR",
+          "priority": "HIGH",
+          "dependencies": [
+            "Infrastructure & Provisioning"
+          ],
+          "subtasks": [
+            {
+              "title": "Create DSPT_APPS functional account in NADC",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Onboard DSPT_APPS to Sofia",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Create DSPT_APPS functional account in NADC DR",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Onboard DSPT_APPS to Sofia (for NADC DR)",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Create DSPD_APPS_30166 (GOS functional account) in NADC",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Onboard DSPD_APPS_30166 to Sofia",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Create DSPD_APPS_30166 (GOS functional account) in NADC DR",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Onboard DSPD_APPS_30166 to Sofia (for NADC DR)",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        },
+        {
+          "title": "GOS Database Migration",
+          "description": "Provision and migrate the GOS Oracle database to NADC, including GoldenGate replication setup",
+          "priority": "CRITICAL",
+          "dependencies": [
+            "Functional Accounts"
+          ],
+          "subtasks": [
+            {
+              "title": "Provision the GOS production database",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up functional accounts and keytabs for Kerberos authentication to GOS NADC",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "DBAs take an export of the current Salem database and import into GOS NADC",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "DBAs verify permissions, roles, and grants on all database objects in GOS",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up DB links between PDE and transaction history databases in GOS",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up bidirectional GoldenGate replication between Salem and NADC GOS databases",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        },
+        {
+          "title": "Application Deployment",
+          "description": "Configure and deploy all applications to NADC Primary and DR hosts",
+          "priority": "HIGH",
+          "dependencies": [
+            "GOS Database Migration",
+            "Configuration & Setup"
+          ],
+          "subtasks": [
+            {
+              "title": "Create and update the tnsnames.ora and sqlnet.ora files",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Create the jaas.conf file, ensuring it points to the correct Kerberos CC file",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up .bashrc on all Primary and DR hosts to point to bashrc_custom under shared NFS mount",
+              "priority": "MEDIUM",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Make sure pde.properties is updated",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Make sure bulkprint.properties is updated",
+              "priority": "MEDIUM",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Update boxes.sh in all Spring Boot applications to add newly provisioned Primary and DR hosts",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Configure Jenkins pipeline to deploy to NADC primary hosts",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Configure Jenkins pipeline to deploy to NADC DR hosts",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Create configuration scripts to update application properties to point to GOS NADC database",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up SSL certificates for all applications running in NADC",
+              "priority": "CRITICAL",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Share host details and SSL certificates with dependent applications for API calls",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        },
+        {
+          "title": "Access Requests",
+          "description": "Set up all inbound and outbound connectivity and file transfer access for NADC",
+          "priority": "HIGH",
+          "dependencies": [
+            "Infrastructure & Provisioning"
+          ],
+          "subtasks": [
+            {
+              "title": "Access requests for MFTS (Managed File Transfer System), inbound and outbound",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up inbound connectivity to Stratus engine",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up outbound connectivity to Stratus engine",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up inbound and outbound connectivity for DTAS for moving files between hosts and directories",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        },
+        {
+          "title": "ControlM Migration",
+          "description": "Migrate all ControlM job definitions from Salem to new NADC hosts",
+          "priority": "HIGH",
+          "dependencies": [
+            "Infrastructure & Provisioning",
+            "Functional Accounts"
+          ],
+          "subtasks": [
+            {
+              "title": "Submit ACM (access control request) for ControlM agent/host communication",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Onboard new NADC hosts to ControlM",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up new configuration hosts in ControlM",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Set up STAT matrix in ControlM",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Export all ControlM jobs from Salem host",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Update exported jobs to run as DSPD_APPS functional account (currently run as admin)",
+              "priority": "MEDIUM",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Update jobs to use new NADC hostnames and STAT conditions",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Update the .ini files used in ControlM XML to point to the correct tnsnames",
+              "priority": "MEDIUM",
+              "environments": [
+                "PRODUCTION"
+              ]
+            },
+            {
+              "title": "Import updated XML file into ControlM",
+              "priority": "HIGH",
+              "environments": [
+                "PRODUCTION"
+              ]
+            }
+          ],
+          "environments": [
+            "PRODUCTION"
+          ]
+        }
+      ]
+    }
+  ]
+}

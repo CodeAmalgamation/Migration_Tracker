@@ -1,0 +1,21 @@
+# Backend
+backend/target/
+*.class
+
+# Generated frontend bundle (written by npm run build into backend static dir)
+backend/src/main/resources/static/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+
+# Logs
+*.log

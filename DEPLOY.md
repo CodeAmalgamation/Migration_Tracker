@@ -98,6 +98,25 @@ On first start, Flyway runs the three Oracle migrations (`V1–V3`) and creates 
 
 **Change the admin password immediately after first login** via the Users panel.
 
+### Load the initial task template
+
+The H2 dev seed (`V4__seed_phase1.sql`) does not run against Oracle. After first login, load the Phase 1 tasks manually:
+
+1. In the app header, click **Admin** → **Upload Template**
+2. Upload the file: `seed/nadc-phase1-tasks.json` (included in the repository)
+3. The 56 Phase 1 tasks will be created immediately
+
+Alternatively, use the API directly:
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"Admin@2026"}' | jq -r .token)
+
+curl -X POST http://localhost:8080/api/admin/upload \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@seed/nadc-phase1-tasks.json"
+```
+
 ---
 
 ## 6. Systemd service (optional)

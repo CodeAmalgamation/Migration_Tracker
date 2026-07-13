@@ -173,30 +173,33 @@ function SortableTaskRow({ task, depth, expanded, onToggle, onEdit, onDelete, ca
   const isExpanded  = expanded.has(task.id)
   const isSkipped   = task.status === 'SKIPPED'
 
+  // Browsers don't support CSS transforms on <tr>; we apply translate via margin trick
+  // and rely on the DragOverlay for the ghost. Other rows reorder on drop (state reload).
+  const dragRowStyle = canEdit
+    ? { touchAction: 'none', cursor: isDragging ? 'grabbing' : 'grab' }
+    : {}
+
   return (
     <tr
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`bg-card hover:bg-muted/20 transition-colors border-b border-border last:border-0
+      {...(canEdit ? attributes : {})}
+      {...(canEdit ? listeners : {})}
+      style={dragRowStyle}
+      className={`group bg-card hover:bg-muted/20 transition-colors border-b border-border last:border-0
         ${depth > 0 ? 'bg-muted/5' : ''}
-        ${isDragging ? 'opacity-30' : ''}`}
+        ${isDragging ? 'opacity-30 bg-primary/5' : ''}`}
     >
-      {/* Drag handle */}
+      {/* Drag handle — visual indicator only, events are on the <tr> */}
       <td className="px-2 py-3 w-6">
         {canEdit ? (
-          <button
-            {...attributes}
-            {...listeners}
-            tabIndex={-1}
-            className="cursor-grab active:cursor-grabbing text-muted-foreground/25 hover:text-muted-foreground/60 transition-colors"
-          >
+          <span className="block text-muted-foreground/20 group-hover:text-muted-foreground/50 transition-colors">
             <GripIcon />
-          </button>
+          </span>
         ) : <span className="block w-3.5" />}
       </td>
 
       {/* Expand toggle */}
-      <td className="px-3 py-3 w-8">
+      <td className="px-3 py-3 w-8" onPointerDown={e => e.stopPropagation()}>
         {hasChildren ? (
           <button onClick={() => onToggle(task.id)} className="text-muted-foreground hover:text-foreground transition-colors">
             <svg className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} fill="currentColor" viewBox="0 0 20 20">
@@ -255,7 +258,7 @@ function SortableTaskRow({ task, depth, expanded, onToggle, onEdit, onDelete, ca
       </td>
 
       {/* Actions */}
-      <td className="px-3 py-3 text-right">
+      <td className="px-3 py-3 text-right" onPointerDown={e => e.stopPropagation()}>
         <div className="flex items-center justify-end gap-1">
           {canEdit && onAddSubtask && depth < 2 && (
             <button

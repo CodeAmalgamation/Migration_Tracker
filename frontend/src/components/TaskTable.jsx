@@ -39,7 +39,7 @@ function flattenAll(taskList) {
   return taskList.flatMap(t => [t, ...flattenAll(t.subtasks ?? [])])
 }
 
-export default function TaskTable({ tasks, onEdit, onDelete, canEdit, canDelete, onAddSubtask, onTasksChanged }) {
+export default function TaskTable({ tasks, onEdit, onDelete, canEdit, canDelete, onAddSubtask, onTasksChanged, onViewDetail }) {
   const [expanded, setExpanded] = useState(new Set())
   const [activeId, setActiveId] = useState(null)
 
@@ -95,7 +95,7 @@ export default function TaskTable({ tasks, onEdit, onDelete, canEdit, canDelete,
   }
 
   const activeTask = activeId ? flattenAll(tasks).find(t => t.id === activeId) : null
-  const rowProps = { expanded, onToggle: toggle, onEdit, onDelete, canEdit, canDelete, onAddSubtask }
+  const rowProps = { expanded, onToggle: toggle, onEdit, onDelete, canEdit, canDelete, onAddSubtask, onViewDetail }
 
   return (
     <DndContext
@@ -166,7 +166,7 @@ export default function TaskTable({ tasks, onEdit, onDelete, canEdit, canDelete,
   )
 }
 
-function SortableTaskRow({ task, depth, expanded, onToggle, onEdit, onDelete, canEdit, canDelete, onAddSubtask }) {
+function SortableTaskRow({ task, depth, expanded, onToggle, onEdit, onDelete, canEdit, canDelete, onAddSubtask, onViewDetail }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id })
 
   const hasChildren = task.subtasks?.length > 0
@@ -215,11 +215,14 @@ function SortableTaskRow({ task, depth, expanded, onToggle, onEdit, onDelete, ca
       </td>
 
       {/* Title */}
-      <td className="px-3 py-3">
+      <td className="px-3 py-3" onPointerDown={e => e.stopPropagation()}>
         <div style={{ paddingLeft: depth * 20 }} className="flex items-center gap-2 min-w-0">
-          <span className={`font-medium text-foreground truncate ${isSkipped ? 'line-through text-muted-foreground' : ''}`}>
+          <button
+            onClick={() => onViewDetail?.(task)}
+            className={`font-medium text-left truncate hover:text-primary transition-colors ${isSkipped ? 'line-through text-muted-foreground' : 'text-foreground'}`}
+          >
             {task.title}
-          </span>
+          </button>
           {task.subtaskProgress && (
             <span className="flex-shrink-0 text-xs bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded-full">
               {task.subtaskProgress.completed}/{task.subtaskProgress.total}
@@ -234,6 +237,7 @@ function SortableTaskRow({ task, depth, expanded, onToggle, onEdit, onDelete, ca
           )}
         </div>
       </td>
+
 
       {/* Status */}
       <td className="px-3 py-3"><StatusBadge status={task.status} /></td>

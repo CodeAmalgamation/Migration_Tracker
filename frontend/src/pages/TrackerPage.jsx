@@ -11,6 +11,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from 
 import { SortableContext, useSortable, rectSortingStrategy, arrayMove } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { exportTasksToExcel } from '../lib/exportExcel'
+import TaskDetailPanel from '../components/TaskDetailPanel'
 
 const ROLE_BADGE = {
   ADMIN:      'bg-purple-500/10 text-purple-400 border-purple-500/20',
@@ -28,6 +29,7 @@ export default function TrackerPage() {
   const [environment, setEnvironment] = useState('')
   const [view, setView] = useState('table')
   const [modal, setModal] = useState(null) // { task, phase, parentId }
+  const [detailTask, setDetailTask] = useState(null)
   const [showUsers, setShowUsers] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -177,6 +179,7 @@ export default function TrackerPage() {
               onDelete={handleDelete}
               onAddSubtask={canEdit ? task => setModal({ task: null, phase: task.phase, parentId: task.id }) : null}
               onTasksChanged={loadData}
+              onViewDetail={setDetailTask}
             />
 
             {/* Phase divider */}
@@ -204,10 +207,20 @@ export default function TrackerPage() {
               onDelete={handleDelete}
               onAddSubtask={canEdit ? task => setModal({ task: null, phase: task.phase, parentId: task.id }) : null}
               onTasksChanged={loadData}
+              onViewDetail={setDetailTask}
             />
           </>
         )}
       </main>
+
+      {detailTask && (
+        <TaskDetailPanel
+          task={detailTask}
+          canEdit={canEdit}
+          onEdit={task => setModal({ task, phase: task.phase })}
+          onClose={() => setDetailTask(null)}
+        />
+      )}
 
       {modal && (
         <TaskModal
@@ -225,7 +238,7 @@ export default function TrackerPage() {
   )
 }
 
-function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd, onEdit, onDelete, onAddSubtask, onTasksChanged }) {
+function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd, onEdit, onDelete, onAddSubtask, onTasksChanged, onViewDetail }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
 
   async function handleCardReorder({ active, over }) {
@@ -266,6 +279,7 @@ function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd,
           canDelete={canDelete}
           onAddSubtask={onAddSubtask}
           onTasksChanged={onTasksChanged}
+          onViewDetail={onViewDetail}
         />
       ) : tasks.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm border border-dashed border-border rounded-xl">
@@ -284,6 +298,7 @@ function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd,
                   canEdit={canEdit}
                   canDelete={canDelete}
                   onAddSubtask={onAddSubtask}
+                  onViewDetail={onViewDetail}
                 />
               ))}
             </div>
@@ -294,14 +309,14 @@ function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd,
   )
 }
 
-function SortableTaskCard({ task, ...props }) {
+function SortableTaskCard({ task, onViewDetail, ...props }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id })
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
     >
-      <TaskCard task={task} dragHandleProps={{ ...attributes, ...listeners }} {...props} />
+      <TaskCard task={task} dragHandleProps={{ ...attributes, ...listeners }} onViewDetail={onViewDetail} {...props} />
     </div>
   )
 }

@@ -12,7 +12,7 @@ function GripIcon() {
   )
 }
 
-export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete, onAddSubtask, dragHandleProps }) {
+export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete, onAddSubtask, onViewDetail, dragHandleProps }) {
   const [showSubtasks, setShowSubtasks] = useState(false)
   const priorityBorder = PRIORITY_META[task.priority]?.border ?? 'border-l-gray-500'
   const isSkipped = task.status === 'SKIPPED'
@@ -31,9 +31,12 @@ export default function TaskCard({ task, onEdit, onDelete, canEdit, canDelete, o
               <GripIcon />
             </button>
           )}
-          <span className={`font-medium text-foreground leading-snug ${isSkipped ? 'line-through text-muted-foreground' : ''}`}>
+          <button
+            onClick={() => onViewDetail?.(task)}
+            className={`font-medium text-left leading-snug hover:text-primary transition-colors ${isSkipped ? 'line-through text-muted-foreground' : 'text-foreground'}`}
+          >
             {task.title}
-          </span>
+          </button>
         </div>
         <StatusBadge status={task.status} />
       </div>

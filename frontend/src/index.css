@@ -29,3 +29,13 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground antialiased; }
 }
+
+@layer utilities {
+  .animate-slide-in {
+    animation: slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+}

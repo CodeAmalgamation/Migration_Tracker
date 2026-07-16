@@ -1,6 +1,5 @@
--- Phase 1 seed data — 7 parent tasks, 49 subtasks
--- IDs 1-7: parent (root) tasks, sort_order matches position
--- IDs 8-56: subtasks grouped under their parent
+-- Phase 1 seed data — 7 parent tasks, 51 subtasks = 58 total
+-- Last updated from: nadc-migration-tasks-2026-07-16.xlsx
 
 -- ── Parent tasks ─────────────────────────────────────────────────────────────
 
@@ -34,7 +33,7 @@ VALUES
       'Migrate all ControlM job definitions from Salem to new NADC hosts',
       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- ── Subtasks: Infrastructure & Provisioning (parent=1) ───────────────────────
+-- ── Subtasks: Infrastructure & Provisioning (parent=1, IDs 8-15) ─────────────
 
 INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
@@ -55,130 +54,131 @@ VALUES
   (15, 'Provision 7 NAS mounts in NADC DR, guarded by Vormetric',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- ── Subtasks: Configuration & Setup (parent=2) ───────────────────────────────
+-- ── Subtasks: Configuration & Setup (parent=2, IDs 16-18) ────────────────────
+-- Order: blueprint NADC hosts → directory scripts → blueprint NADC DR hosts
 
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
   (16, 'Run configuration blueprint on NADC hosts (libraries, tools, memory, directory permissions)',
+       NULL,
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 2, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (17, 'Run configuration blueprint on NADC DR hosts',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 2, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (18, 'Run directory creation scripts for the NFS mounts on both Primary and DR',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 2, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+  (17, 'Run directory creation scripts for the NFS mounts on both Primary and DR',
+       'Today we have multiple NAS Mounts , once we have onboarded the NAS mounts to our hosts. We need to ensure that we have similar directory setup as SALEM created on both NADC Primary and DR',
+       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 2, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (18, 'Run configuration blueprint on NADC DR hosts',
+       NULL,
+       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 2, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- ── Subtasks: Functional Accounts (parent=3) ─────────────────────────────────
+-- ── Subtasks: Functional Accounts (parent=3, IDs 19-27) ──────────────────────
+
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+VALUES
+  (19, 'Create DSPT_APPS functional account in NADC',       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (20, 'Onboard DSPT_APPS to Sofia',                        NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (21, 'Create DSPT_APPS functional account in NADC DR',    NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (22, 'Onboard DSPT_APPS to Sofia (for NADC DR)',          NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (23, 'Create DSPD_APPS_30166 (GOS functional account) in NADC',    NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (24, 'Onboard DSPD_APPS_30166 to Sofia',                  NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (25, 'Create DSPD_APPS_30166 (GOS functional account) in NADC DR', NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (26, 'Onboard DSPD_APPS_30166 to Sofia (for NADC DR)',    NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (27, 'Functional Account for APP_30165_CRM_TOOLS PeopleSoft',
+       'Create a functional account equivalent of APP_30165_CRM_TOOLS for Peoplesoft Database in NADC',
+       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 3, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- ── Subtasks: GOS Database Migration (parent=4, IDs 28-33) ───────────────────
 
 INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
-  (19, 'Create DSPT_APPS functional account in NADC',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (20, 'Onboard DSPT_APPS to Sofia',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (21, 'Create DSPT_APPS functional account in NADC DR',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (22, 'Onboard DSPT_APPS to Sofia (for NADC DR)',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (23, 'Create DSPD_APPS_30166 (GOS functional account) in NADC',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (24, 'Onboard DSPD_APPS_30166 to Sofia',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (25, 'Create DSPD_APPS_30166 (GOS functional account) in NADC DR',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (26, 'Onboard DSPD_APPS_30166 to Sofia (for NADC DR)',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
-
--- ── Subtasks: GOS Database Migration (parent=4) ──────────────────────────────
-
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
-VALUES
-  (27, 'Provision the GOS production database',
+  (28, 'Provision the GOS production database',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (28, 'Set up functional accounts and keytabs for Kerberos authentication to GOS NADC',
+  (29, 'Set up functional accounts and keytabs for Kerberos authentication to GOS NADC',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (29, 'DBAs take an export of the current Salem database and import into GOS NADC',
+  (30, 'DBAs take an export of the current Salem database and import into GOS NADC',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (30, 'DBAs verify permissions, roles, and grants on all database objects in GOS',
+  (31, 'DBAs verify permissions, roles, and grants on all database objects in GOS',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (31, 'Set up DB links between PDE and transaction history databases in GOS',
+  (32, 'Set up DB links between PDE and transaction history databases in GOS',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (32, 'Set up bidirectional GoldenGate replication between Salem and NADC GOS databases',
+  (33, 'Set up bidirectional GoldenGate replication between Salem and NADC GOS databases',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- ── Subtasks: Application Deployment (parent=5) ──────────────────────────────
+-- ── Subtasks: Application Deployment (parent=5, IDs 34-44) ───────────────────
 
 INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
-  (33, 'Create and update the tnsnames.ora and sqlnet.ora files',
+  (34, 'Create and update the tnsnames.ora and sqlnet.ora files',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (34, 'Create the jaas.conf file, ensuring it points to the correct Kerberos CC file',
+  (35, 'Create the jaas.conf file, ensuring it points to the correct Kerberos CC file',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (35, 'Set up .bashrc on all Primary and DR hosts to point to bashrc_custom under shared NFS mount',
+  (36, 'Set up .bashrc on all Primary and DR hosts to point to bashrc_custom under shared NFS mount',
        1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 5, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (36, 'Make sure pde.properties is updated',
+  (37, 'Make sure pde.properties is updated',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (37, 'Make sure bulkprint.properties is updated',
+  (38, 'Make sure bulkprint.properties is updated',
        1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 5, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (38, 'Update boxes.sh in all Spring Boot applications to add newly provisioned Primary and DR hosts',
+  (39, 'Update boxes.sh in all Spring Boot applications to add newly provisioned Primary and DR hosts',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (39, 'Configure Jenkins pipeline to deploy to NADC primary hosts',
+  (40, 'Configure Jenkins pipeline to deploy to NADC primary hosts',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (40, 'Configure Jenkins pipeline to deploy to NADC DR hosts',
+  (41, 'Configure Jenkins pipeline to deploy to NADC DR hosts',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (41, 'Create configuration scripts to update application properties to point to GOS NADC database',
+  (42, 'Create configuration scripts to update application properties to point to GOS NADC database',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (42, 'Set up SSL certificates for all applications running in NADC',
+  (43, 'Set up SSL certificates for all applications running in NADC',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 5, 9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (43, 'Share host details and SSL certificates with dependent applications for API calls',
+  (44, 'Share host details and SSL certificates with dependent applications for API calls',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- ── Subtasks: Access Requests (parent=6) ─────────────────────────────────────
+-- ── Subtasks: Access Requests (parent=6, IDs 45-48) ──────────────────────────
+-- DTAAS (corrected from DTAS); Inbound Stratus has description; order per updated sheet
 
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
-  (44, 'Access requests for MFTS (Managed File Transfer System), inbound and outbound',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (45, 'Set up inbound connectivity to Stratus engine',
+  (45, 'Access requests for MFTS (Managed File Transfer System), inbound and outbound',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (46, 'Set up Inbound connectivity to Stratus engine',
+       'To receive clearing files from Stratus we need connectivity to Stratus Host and mount.' ||
+       chr(10) || 'Stratus will have to whitelist PDE ips and share SSH Keys.',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (46, 'Set up outbound connectivity to Stratus engine',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (47, 'Set up inbound and outbound connectivity for DTAS for moving files between hosts and directories',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+  (47, 'Set up inbound and outbound connectivity for DTAAS for moving files between hosts and directories',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (48, 'Set up outbound connectivity to Stratus engine',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- ── Subtasks: ControlM Migration (parent=7) ──────────────────────────────────
+-- ── Subtasks: ControlM Migration (parent=7, IDs 49-58) ───────────────────────
+-- DSPT_APPS (corrected from DSPD_APPS); new task: Remove Unused Jobs; order updated
 
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
-  (48, 'Submit ACM (access control request) for ControlM agent/host communication',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (49, 'Onboard new NADC hosts to ControlM',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (50, 'Set up new configuration hosts in ControlM',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (51, 'Set up STAT matrix in ControlM',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (52, 'Export all ControlM jobs from Salem host',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (53, 'Update exported jobs to run as DSPD_APPS functional account (currently run as admin)',
-       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 7, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (54, 'Update jobs to use new NADC hostnames and STAT conditions',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (55, 'Update the .ini files used in ControlM XML to point to the correct tnsnames',
-       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 7, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (56, 'Import updated XML file into ControlM',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 7, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+  (49, 'Submit ACM (access control request) for ControlM agent/host communication',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (50, 'Update exported jobs to run as DSPT_APPS functional account (currently run as admin)',
+       NULL, 1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 7, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (51, 'Remove Unused Jobs from Control-M for PDE',
+       'There are quite a few controlM jobs which are no longer in use. Use NADC as an opportunity to clean those up.',
+       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 7, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (52, 'Onboard new NADC hosts to ControlM',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (53, 'Set up new configuration hosts in ControlM',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (54, 'Set up STAT matrix in ControlM',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (55, 'Export all ControlM jobs from Salem host',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (56, 'Update jobs to use new NADC hostnames and STAT conditions',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (57, 'Update the .ini files used in ControlM XML to point to the correct tnsnames',
+       NULL, 1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 7, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (58, 'Import updated XML file into ControlM',
+       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 7, 9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ── Dependencies ─────────────────────────────────────────────────────────────
--- Configuration & Setup depends on Infrastructure & Provisioning
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (2, 1);
--- Functional Accounts depends on Infrastructure & Provisioning
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (3, 1);
--- GOS Database Migration depends on Functional Accounts
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (4, 3);
--- Application Deployment depends on GOS Database Migration and Configuration & Setup
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (5, 4);
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (5, 2);
--- Access Requests depends on Infrastructure & Provisioning
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (6, 1);
--- ControlM Migration depends on Infrastructure & Provisioning and Functional Accounts
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (7, 1);
-INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (7, 3);
+
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (2, 1); -- Config depends on Infra
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (3, 1); -- Functional Accounts depends on Infra
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (4, 3); -- GOS DB depends on Functional Accounts
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (5, 4); -- App Deployment depends on GOS DB
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (5, 2); -- App Deployment depends on Config
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (6, 1); -- Access Requests depends on Infra
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (7, 1); -- ControlM depends on Infra
+INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (7, 3); -- ControlM depends on Functional Accounts

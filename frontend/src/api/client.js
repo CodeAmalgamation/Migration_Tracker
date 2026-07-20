@@ -62,6 +62,13 @@ export const userApi = {
   update: (id, data) => apiFetch(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 }
 
+export const phaseExternalDepApi = {
+  list:   ()              => apiFetch('/phase-external-deps'),
+  create: (phase, name)   => apiFetch('/phase-external-deps', { method: 'POST', body: JSON.stringify({ phase, name }) }),
+  update: (id, data)      => apiFetch(`/phase-external-deps/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  delete: (id)            => apiFetch(`/phase-external-deps/${id}`, { method: 'DELETE' }),
+}
+
 export const phaseDependencyApi = {
   list:   ()           => apiFetch('/phase-dependencies'),
   add:    (phase, dependsOnPhase) => apiFetch('/phase-dependencies', {

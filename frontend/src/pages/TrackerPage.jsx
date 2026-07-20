@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { taskApi, phaseDependencyApi } from '../api/client'
+import { taskApi, phaseDependencyApi, phaseExternalDepApi } from '../api/client'
 import TaskTable from '../components/TaskTable'
 import TaskCard from '../components/TaskCard'
 import TaskModal from '../components/TaskModal'
@@ -13,6 +13,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { exportTasksToExcel } from '../lib/exportExcel'
 import TaskDetailPanel from '../components/TaskDetailPanel'
 import PhaseDepsModal from '../components/PhaseDepsModal'
+import PhaseExternalDepsSection from '../components/PhaseExternalDepsSection'
 
 const ROLE_BADGE = {
   ADMIN:      'bg-purple-500/10 text-purple-400 border-purple-500/20',
@@ -29,6 +30,7 @@ export default function TrackerPage() {
   const [tasks3, setTasks3] = useState([])
   const [phaseStatuses, setPhaseStatuses] = useState({})   // { 1: true, 2: false, ... }
   const [phaseDeps, setPhaseDeps] = useState([])
+  const [externalDeps, setExternalDeps] = useState([])
   const [environment, setEnvironment] = useState('')
   const [view, setView] = useState('table')
   const [modal, setModal] = useState(null) // { task, phase, parentId }
@@ -44,7 +46,7 @@ export default function TrackerPage() {
   const loadData = useCallback(async () => {
     setError('')
     try {
-      const [p1, p2, p3, s1, s2, s3, deps] = await Promise.all([
+      const [p1, p2, p3, s1, s2, s3, deps, extDeps] = await Promise.all([
         taskApi.getPhase(1, environment),
         taskApi.getPhase(2, environment),
         taskApi.getPhase(3, environment),
@@ -52,12 +54,14 @@ export default function TrackerPage() {
         taskApi.phaseStatus(2),
         taskApi.phaseStatus(3),
         phaseDependencyApi.list(),
+        phaseExternalDepApi.list(),
       ])
       setTasks1(p1)
       setTasks2(p2)
       setTasks3(p3)
       setPhaseStatuses({ 1: s1.hasIncomplete, 2: s2.hasIncomplete, 3: s3.hasIncomplete })
       setPhaseDeps(deps)
+      setExternalDeps(extDeps)
     } catch {
       setError('Failed to load tasks. Is the backend running?')
     } finally {
@@ -190,9 +194,11 @@ export default function TrackerPage() {
           <>
             {/* Phase 1 */}
             <PhaseSection
+              phase={1}
               title="Phase 1 — Pre-Migration Setup & Readiness"
               subtitle="Infrastructure, configuration, accounts, and application deployment before cutover"
               tasks={tasks1}
+              externalDeps={externalDeps}
               view={view}
               canEdit={canEdit}
               canDelete={canDelete}
@@ -209,9 +215,11 @@ export default function TrackerPage() {
 
             {/* Phase 2 */}
             <PhaseSection
+              phase={2}
               title="Phase 2 — Dry Run (Business Functionality)"
               subtitle="Full dry-run validating business functionality before traffic cutover"
               tasks={tasks2}
+              externalDeps={externalDeps}
               view={view}
               canEdit={canEdit}
               canDelete={canDelete}
@@ -228,9 +236,11 @@ export default function TrackerPage() {
 
             {/* Phase 3 */}
             <PhaseSection
+              phase={3}
               title="Phase 3 — Runbook (Traffic Switch)"
               subtitle="Cutover steps executed on go-live day · Production only"
               tasks={tasks3}
+              externalDeps={externalDeps}
               view={view}
               canEdit={canEdit}
               canDelete={canDelete}
@@ -276,7 +286,7 @@ export default function TrackerPage() {
   )
 }
 
-function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd, onEdit, onDelete, onAddSubtask, onTasksChanged, onViewDetail }) {
+function PhaseSection({ phase, title, subtitle, tasks, externalDeps, view, canEdit, canDelete, onAdd, onEdit, onDelete, onAddSubtask, onTasksChanged, onViewDetail }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
 
   async function handleCardReorder({ active, over }) {
@@ -307,6 +317,13 @@ function PhaseSection({ title, subtitle, tasks, view, canEdit, canDelete, onAdd,
           </button>
         )}
       </div>
+
+      <PhaseExternalDepsSection
+        phase={phase}
+        deps={externalDeps}
+        canEdit={canEdit}
+        onChanged={onTasksChanged}
+      />
 
       {view === 'table' ? (
         <TaskTable

@@ -44,8 +44,8 @@ public class TemplateService {
         List<String> warnings = new ArrayList<>();
 
         for (TemplateFile.PhaseData pd : phaseList) {
-            if (pd.getPhase() < 1 || pd.getPhase() > 2) {
-                warnings.add("Skipped phase " + pd.getPhase() + " — must be 1 or 2");
+            if (pd.getPhase() < 1 || pd.getPhase() > 3) {
+                warnings.add("Skipped phase " + pd.getPhase() + " — must be 1, 2, or 3");
                 continue;
             }
             if (pd.getTasks() == null || pd.getTasks().isEmpty()) continue;
@@ -89,12 +89,14 @@ public class TemplateService {
         List<Task> allRoots = taskRepository.findByParentIsNull();
         List<Task> phase1 = allRoots.stream().filter(t -> t.getPhase() == 1).toList();
         List<Task> phase2 = allRoots.stream().filter(t -> t.getPhase() == 2).toList();
+        List<Task> phase3 = allRoots.stream().filter(t -> t.getPhase() == 3).toList();
 
         Map<String, Object> export = new LinkedHashMap<>();
         export.put("exportedAt", LocalDateTime.now().toString());
         export.put("phases", List.of(
             buildPhaseExport(1, phase1),
-            buildPhaseExport(2, phase2)
+            buildPhaseExport(2, phase2),
+            buildPhaseExport(3, phase3)
         ));
         return export;
     }

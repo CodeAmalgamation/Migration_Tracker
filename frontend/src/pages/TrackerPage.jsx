@@ -25,7 +25,9 @@ export default function TrackerPage() {
 
   const [tasks1, setTasks1] = useState([])
   const [tasks2, setTasks2] = useState([])
-  const [hasIncomplete, setHasIncomplete] = useState(false)
+  const [tasks3, setTasks3] = useState([])
+  const [hasIncompletePhase1, setHasIncompletePhase1] = useState(false)
+  const [hasIncompletePhase2, setHasIncompletePhase2] = useState(false)
   const [environment, setEnvironment] = useState('')
   const [view, setView] = useState('table')
   const [modal, setModal] = useState(null) // { task, phase, parentId }
@@ -40,14 +42,18 @@ export default function TrackerPage() {
   const loadData = useCallback(async () => {
     setError('')
     try {
-      const [p1, p2, status] = await Promise.all([
+      const [p1, p2, p3, s1, s2] = await Promise.all([
         taskApi.getPhase(1, environment),
         taskApi.getPhase(2, environment),
-        taskApi.phase1Status(),
+        taskApi.getPhase(3, environment),
+        taskApi.phaseStatus(1),
+        taskApi.phaseStatus(2),
       ])
       setTasks1(p1)
       setTasks2(p2)
-      setHasIncomplete(status.hasIncomplete)
+      setTasks3(p3)
+      setHasIncompletePhase1(s1.hasIncomplete)
+      setHasIncompletePhase2(s2.hasIncomplete)
     } catch {
       setError('Failed to load tasks. Is the backend running?')
     } finally {
@@ -71,7 +77,7 @@ export default function TrackerPage() {
 
   function handleSave() { setModal(null); loadData() }
 
-  const allTasks = [...tasks1, ...tasks2]
+  const allTasks = [...tasks1, ...tasks2, ...tasks3]
 
   return (
     <div className="min-h-screen bg-background">
@@ -123,7 +129,7 @@ export default function TrackerPage() {
         </select>
 
         <button
-          onClick={() => exportTasksToExcel(tasks1, tasks2)}
+          onClick={() => exportTasksToExcel(tasks1, tasks2, tasks3)}
           className="flex items-center gap-1.5 text-sm px-3 py-1.5 text-muted-foreground border border-border rounded-lg hover:text-foreground hover:border-border/80 hover:bg-muted/20 transition-colors ml-auto"
           title="Export to Excel"
         >
@@ -147,14 +153,12 @@ export default function TrackerPage() {
         </div>
       </div>
 
-      {/* Phase 1 gate warning */}
-      {hasIncomplete && !loading && (
-        <div className="px-6 py-2.5 bg-yellow-500/10 border-b border-yellow-500/20 flex items-center gap-2 text-sm text-yellow-400">
-          <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-          </svg>
-          Phase 1 has incomplete tasks — complete or skip all Phase 1 tasks before executing the Phase 2 runbook.
-        </div>
+      {/* Phase gate warnings */}
+      {hasIncompletePhase1 && !loading && (
+        <GateBanner message="Phase 1 has incomplete tasks — complete or skip all before starting the Phase 2 dry run." />
+      )}
+      {hasIncompletePhase2 && !loading && (
+        <GateBanner message="Phase 2 has incomplete tasks — complete or skip all before executing the Phase 3 runbook." />
       )}
 
       {error && (
@@ -182,27 +186,37 @@ export default function TrackerPage() {
               onViewDetail={setDetailTask}
             />
 
-            {/* Phase divider */}
-            <div className="relative my-10">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t-2 border-border" />
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-background px-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">
-                  Phase 2 — Runbook
-                </span>
-              </div>
-            </div>
+            {/* Phase 2 divider */}
+            <PhaseDivider label="Phase 2 — Dry Run" />
 
             {/* Phase 2 */}
             <PhaseSection
-              title="Phase 2 — Runbook (Traffic Switch)"
-              subtitle="Cutover steps executed on Aug 15 · Production only"
+              title="Phase 2 — Dry Run (Business Functionality)"
+              subtitle="Full dry-run validating business functionality before traffic cutover"
               tasks={tasks2}
               view={view}
               canEdit={canEdit}
               canDelete={canDelete}
               onAdd={canEdit ? () => setModal({ task: null, phase: 2 }) : null}
+              onEdit={task => setModal({ task, phase: task.phase })}
+              onDelete={handleDelete}
+              onAddSubtask={canEdit ? task => setModal({ task: null, phase: task.phase, parentId: task.id }) : null}
+              onTasksChanged={loadData}
+              onViewDetail={setDetailTask}
+            />
+
+            {/* Phase 3 divider */}
+            <PhaseDivider label="Phase 3 — Runbook" />
+
+            {/* Phase 3 */}
+            <PhaseSection
+              title="Phase 3 — Runbook (Traffic Switch)"
+              subtitle="Cutover steps executed on go-live day · Production only"
+              tasks={tasks3}
+              view={view}
+              canEdit={canEdit}
+              canDelete={canDelete}
+              onAdd={canEdit ? () => setModal({ task: null, phase: 3 }) : null}
               onEdit={task => setModal({ task, phase: task.phase })}
               onDelete={handleDelete}
               onAddSubtask={canEdit ? task => setModal({ task: null, phase: task.phase, parentId: task.id }) : null}
@@ -317,6 +331,32 @@ function SortableTaskCard({ task, onViewDetail, ...props }) {
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
     >
       <TaskCard task={task} dragHandleProps={{ ...attributes, ...listeners }} onViewDetail={onViewDetail} {...props} />
+    </div>
+  )
+}
+
+function GateBanner({ message }) {
+  return (
+    <div className="px-6 py-2.5 bg-yellow-500/10 border-b border-yellow-500/20 flex items-center gap-2 text-sm text-yellow-400">
+      <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+      </svg>
+      {message}
+    </div>
+  )
+}
+
+function PhaseDivider({ label }) {
+  return (
+    <div className="relative my-10">
+      <div className="absolute inset-0 flex items-center">
+        <div className="w-full border-t-2 border-border" />
+      </div>
+      <div className="relative flex justify-center">
+        <span className="bg-background px-4 text-xs font-bold text-muted-foreground uppercase tracking-widest">
+          {label}
+        </span>
+      </div>
     </div>
   )
 }

@@ -35,9 +35,9 @@ public class TaskController {
         return taskService.getById(id);
     }
 
-    @GetMapping("/phase1-status")
-    public Map<String, Boolean> phase1Status() {
-        return Map.of("hasIncomplete", taskService.hasIncompletePhase1Tasks());
+    @GetMapping("/phase-status")
+    public Map<String, Boolean> phaseStatus(@RequestParam int phase) {
+        return Map.of("hasIncomplete", taskService.hasIncompleteTasksForPhase(phase));
     }
 
     @PostMapping

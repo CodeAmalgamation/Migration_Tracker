@@ -69,7 +69,7 @@ export const taskApi = {
     return apiFetch(`/tasks?${params}`)
   },
   getById: (id) => apiFetch(`/tasks/${id}`),
-  phase1Status: () => apiFetch('/tasks/phase1-status'),
+  phaseStatus: (phase) => apiFetch(`/tasks/phase-status?phase=${phase}`),
   create: (data) => apiFetch('/tasks', { method: 'POST', body: JSON.stringify(data) }),
   update: (id, data) => apiFetch(`/tasks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   delete: (id) => apiFetch(`/tasks/${id}`, { method: 'DELETE' }),

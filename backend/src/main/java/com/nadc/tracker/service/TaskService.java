@@ -36,9 +36,9 @@ public class TaskService {
         return toResponse(findOrThrow(id));
     }
 
-    public boolean hasIncompletePhase1Tasks() {
+    public boolean hasIncompleteTasksForPhase(int phase) {
         return taskRepository.countByPhaseAndStatusNotIn(
-            1, List.of(TaskStatus.COMPLETED, TaskStatus.SKIPPED)) > 0;
+            phase, List.of(TaskStatus.COMPLETED, TaskStatus.SKIPPED)) > 0;
     }
 
     @Transactional

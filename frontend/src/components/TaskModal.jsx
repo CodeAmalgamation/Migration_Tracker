@@ -6,7 +6,7 @@ const EMPTY_FORM = {
   title: '', description: '', status: 'NOT_STARTED', priority: 'MEDIUM',
   assignedTo: '', environments: [], notes: '', parentId: '',
   startDate: '', command: '', expectedOutput: '', rollbackAction: '',
-  dependencyIds: [],
+  dependencyIds: [], sortOrder: 0,
 }
 
 function formFromTask(task) {
@@ -25,6 +25,7 @@ function formFromTask(task) {
     expectedOutput: task.expectedOutput ?? '',
     rollbackAction: task.rollbackAction ?? '',
     dependencyIds: task.dependencies?.map(d => d.id) ?? [],
+    sortOrder: task.sortOrder ?? 0,
   }
 }
 
@@ -95,6 +96,7 @@ export default function TaskModal({ task, phase, allTasks, onSave, onClose, init
         expectedOutput: form.expectedOutput || null,
         rollbackAction: form.rollbackAction || null,
         dependencyIds: form.dependencyIds,
+        sortOrder: form.sortOrder ?? 0,
       }
       if (isEdit) {
         await taskApi.update(task.id, payload)
@@ -104,7 +106,14 @@ export default function TaskModal({ task, phase, allTasks, onSave, onClose, init
       onSave()
     } catch (err) {
       let msg = 'Save failed'
-      try { msg = JSON.parse(err.message.replace(/^Request failed \(\d+\): /, '')).error ?? msg } catch {}
+      try {
+        const body = JSON.parse(err.message.replace(/^Request failed \(\d+\): /, ''))
+        if (body.error) {
+          msg = body.error
+        } else if (body.errors) {
+          msg = Object.values(body.errors).join('; ')
+        }
+      } catch {}
       setErrors({ _global: msg })
     } finally {
       setSaving(false)
@@ -116,7 +125,7 @@ export default function TaskModal({ task, phase, allTasks, onSave, onClose, init
       <div className="w-full max-w-2xl bg-card border border-border rounded-xl shadow-2xl my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 className="text-base font-semibold text-foreground">
-            {isEdit ? 'Edit Task' : `Add ${phase === 2 ? 'Runbook Step' : 'Task'} — Phase ${phase}`}
+            {isEdit ? 'Edit Task' : `Add ${phase === 3 ? 'Runbook Step' : phase === 2 ? 'Dry Run Step' : 'Task'} — Phase ${phase}`}
           </h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,8 +226,8 @@ export default function TaskModal({ task, phase, allTasks, onSave, onClose, init
             </div>
           </Field>
 
-          {/* Phase 2 fields */}
-          {phase === 2 && (
+          {/* Phase 2 / Phase 3 fields (command, expected output, rollback) */}
+          {phase >= 2 && (
             <>
               <Field label="Command">
                 <textarea

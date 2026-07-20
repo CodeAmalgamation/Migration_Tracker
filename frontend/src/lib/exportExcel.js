@@ -128,12 +128,13 @@ function applyStyles(ws, rows) {
   })
 }
 
-export function exportTasksToExcel(tasks1, tasks2) {
+export function exportTasksToExcel(tasks1, tasks2, tasks3 = []) {
   const wb = XLSX.utils.book_new()
 
   const allRows = [
     ...flattenTasks(tasks1, 1),
     ...flattenTasks(tasks2, 2),
+    ...flattenTasks(tasks3, 3),
   ]
 
   const ws = XLSX.utils.json_to_sheet(allRows)

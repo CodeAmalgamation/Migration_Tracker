@@ -24,8 +24,8 @@ public class TaskRequest {
     private String description;
 
     @NotNull(message = "Phase is required")
-    @Min(value = 1, message = "Phase must be 1 or 2")
-    @Max(value = 2, message = "Phase must be 1 or 2")
+    @Min(value = 1, message = "Phase must be 1, 2, or 3")
+    @Max(value = 3, message = "Phase must be 1, 2, or 3")
     private Integer phase;
 
     private TaskStatus status = TaskStatus.NOT_STARTED;

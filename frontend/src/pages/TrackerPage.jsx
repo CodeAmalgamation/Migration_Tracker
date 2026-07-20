@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { taskApi } from '../api/client'
+import { taskApi, phaseDependencyApi } from '../api/client'
 import TaskTable from '../components/TaskTable'
 import TaskCard from '../components/TaskCard'
 import TaskModal from '../components/TaskModal'
@@ -12,6 +12,7 @@ import { SortableContext, useSortable, rectSortingStrategy, arrayMove } from '@d
 import { CSS } from '@dnd-kit/utilities'
 import { exportTasksToExcel } from '../lib/exportExcel'
 import TaskDetailPanel from '../components/TaskDetailPanel'
+import PhaseDepsModal from '../components/PhaseDepsModal'
 
 const ROLE_BADGE = {
   ADMIN:      'bg-purple-500/10 text-purple-400 border-purple-500/20',
@@ -26,13 +27,14 @@ export default function TrackerPage() {
   const [tasks1, setTasks1] = useState([])
   const [tasks2, setTasks2] = useState([])
   const [tasks3, setTasks3] = useState([])
-  const [hasIncompletePhase1, setHasIncompletePhase1] = useState(false)
-  const [hasIncompletePhase2, setHasIncompletePhase2] = useState(false)
+  const [phaseStatuses, setPhaseStatuses] = useState({})   // { 1: true, 2: false, ... }
+  const [phaseDeps, setPhaseDeps] = useState([])
   const [environment, setEnvironment] = useState('')
   const [view, setView] = useState('table')
   const [modal, setModal] = useState(null) // { task, phase, parentId }
   const [detailTask, setDetailTask] = useState(null)
   const [showUsers, setShowUsers] = useState(false)
+  const [showPhaseDeps, setShowPhaseDeps] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -42,18 +44,20 @@ export default function TrackerPage() {
   const loadData = useCallback(async () => {
     setError('')
     try {
-      const [p1, p2, p3, s1, s2] = await Promise.all([
+      const [p1, p2, p3, s1, s2, s3, deps] = await Promise.all([
         taskApi.getPhase(1, environment),
         taskApi.getPhase(2, environment),
         taskApi.getPhase(3, environment),
         taskApi.phaseStatus(1),
         taskApi.phaseStatus(2),
+        taskApi.phaseStatus(3),
+        phaseDependencyApi.list(),
       ])
       setTasks1(p1)
       setTasks2(p2)
       setTasks3(p3)
-      setHasIncompletePhase1(s1.hasIncomplete)
-      setHasIncompletePhase2(s2.hasIncomplete)
+      setPhaseStatuses({ 1: s1.hasIncomplete, 2: s2.hasIncomplete, 3: s3.hasIncomplete })
+      setPhaseDeps(deps)
     } catch {
       setError('Failed to load tasks. Is the backend running?')
     } finally {
@@ -96,12 +100,20 @@ export default function TrackerPage() {
             {user?.role}
           </span>
           {user?.role === 'ADMIN' && (
-            <button
-              onClick={() => setShowUsers(true)}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors border border-border rounded px-2 py-0.5"
-            >
-              Users
-            </button>
+            <>
+              <button
+                onClick={() => setShowPhaseDeps(true)}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors border border-border rounded px-2 py-0.5"
+              >
+                Phase Gates
+              </button>
+              <button
+                onClick={() => setShowUsers(true)}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors border border-border rounded px-2 py-0.5"
+              >
+                Users
+              </button>
+            </>
           )}
           <button
             onClick={handleLogout}
@@ -153,13 +165,19 @@ export default function TrackerPage() {
         </div>
       </div>
 
-      {/* Phase gate warnings */}
-      {hasIncompletePhase1 && !loading && (
-        <GateBanner message="Phase 1 has incomplete tasks — complete or skip all before starting the Phase 2 dry run." />
-      )}
-      {hasIncompletePhase2 && !loading && (
-        <GateBanner message="Phase 2 has incomplete tasks — complete or skip all before executing the Phase 3 runbook." />
-      )}
+      {/* Phase gate banners — driven by phase_dependencies table */}
+      {!loading && [2, 3].map(phase => {
+        const blocking = phaseDeps
+          .filter(d => d.phase === phase && phaseStatuses[d.dependsOnPhase])
+          .map(d => `Phase ${d.dependsOnPhase}`)
+        if (!blocking.length) return null
+        return (
+          <GateBanner
+            key={phase}
+            message={`Phase ${phase} is blocked — ${blocking.join(' & ')} ${blocking.length > 1 ? 'have' : 'has'} incomplete tasks. Complete or skip them first.`}
+          />
+        )
+      })}
 
       {error && (
         <div className="px-6 py-2.5 bg-red-500/10 border-b border-red-500/20 text-sm text-red-400">{error}</div>
@@ -248,6 +266,12 @@ export default function TrackerPage() {
       )}
 
       {showUsers && <UsersModal onClose={() => setShowUsers(false)} />}
+      {showPhaseDeps && (
+        <PhaseDepsModal
+          onClose={() => setShowPhaseDeps(false)}
+          onChanged={loadData}
+        />
+      )}
     </div>
   )
 }

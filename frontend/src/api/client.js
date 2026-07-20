@@ -62,6 +62,15 @@ export const userApi = {
   update: (id, data) => apiFetch(`/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 }
 
+export const phaseDependencyApi = {
+  list:   ()           => apiFetch('/phase-dependencies'),
+  add:    (phase, dependsOnPhase) => apiFetch('/phase-dependencies', {
+    method: 'POST',
+    body: JSON.stringify({ phase, dependsOnPhase }),
+  }),
+  remove: (id)         => apiFetch(`/phase-dependencies/${id}`, { method: 'DELETE' }),
+}
+
 export const taskApi = {
   getPhase: (phase, environment) => {
     const params = new URLSearchParams({ phase })

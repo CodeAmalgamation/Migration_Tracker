@@ -134,9 +134,13 @@ export default function TaskDetailPanel({ task, canEdit, onEdit, onClose }) {
             <Section label={`Dependencies (${task.dependencies.length})`}>
               <div className="space-y-1.5">
                 {task.dependencies.map(dep => (
-                  <div key={dep.id} className="flex items-center justify-between gap-2 py-1 px-2 rounded bg-muted/20 border border-border">
+                  <div key={dep.id} className="relative group flex items-center justify-between gap-2 py-1 px-2 rounded bg-muted/20 border border-border cursor-default">
                     <span className="text-sm text-foreground truncate">{dep.title}</span>
                     <StatusBadge status={dep.status} />
+                    <div className="pointer-events-none absolute bottom-full left-0 mb-2 z-50 w-max max-w-sm invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity duration-150 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 shadow-xl">
+                      <p className="text-xs font-medium text-white leading-snug">{dep.title}</p>
+                      <p className="text-xs text-gray-400 mt-1">Status: {dep.status.replace(/_/g, ' ')}</p>
+                    </div>
                   </div>
                 ))}
               </div>

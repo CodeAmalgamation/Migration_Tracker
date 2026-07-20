@@ -1,7 +1,8 @@
--- Phase 1 seed data — 7 parent tasks, 51 subtasks = 58 total
--- Last updated from: nadc-migration-tasks-2026-07-16.xlsx
+-- Phase 1 seed data — 7 parent tasks, 54 subtasks = 61 total
+-- Last updated from: nadc-migration-tasks-2026-07-17.xlsx
 
 -- ── Parent tasks ─────────────────────────────────────────────────────────────
+-- sort_order matches xlsx section order: Infra, Config, AppDeploy, Functional, GOS DB, Access, ControlM
 
 INSERT INTO tasks (id, title, description, phase, status, priority, environments, sort_order, created_at, last_updated)
 VALUES
@@ -13,17 +14,17 @@ VALUES
       'Run configuration blueprints and directory scripts on all provisioned NADC hosts',
       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 
+  (5, 'Application Deployment',
+      'Configure and deploy all applications to NADC Primary and DR hosts',
+      1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
   (3, 'Functional Accounts',
       'Create and onboard all functional accounts required for NADC Primary and DR',
-      1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+      1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 
   (4, 'GOS Database Migration',
       'Provision and migrate the GOS Oracle database to NADC, including GoldenGate replication setup',
-      1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-
-  (5, 'Application Deployment',
-      'Configure and deploy all applications to NADC Primary and DR hosts',
-      1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+      1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 
   (6, 'Access Requests',
       'Set up all inbound and outbound connectivity and file transfer access for NADC',
@@ -35,102 +36,146 @@ VALUES
 
 -- ── Subtasks: Infrastructure & Provisioning (parent=1, IDs 8-15) ─────────────
 
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
   (8,  'Request GTI to provision 6 RHEL 9+ VMs in NADC (2 PDE, 2 CBIS, 2 DaaS)',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 1, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL,
+       1, 'IN_PROGRESS', 'CRITICAL', 'PRODUCTION', 1, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (9,  'Request GTI to provision 4 landing pad servers in NADC',
+       NULL,
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (10, 'Request GTI to provision load balancer in NADC',
+       NULL,
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (11, 'Provision 7 NAS mounts in NADC, guarded by Vormetric',
+  (11, 'Provision 12 NAS mounts in NADC, guarded by Vormetric',
+       'We need the following NAS Mounts in NADC' || chr(10) || chr(10) ||
+       'Mounts :' || chr(10) || chr(10) ||
+       '/eprod' || chr(10) || '/prod' || chr(10) || '/namer' || chr(10) || '/enamer' || chr(10) ||
+       '/logger' || chr(10) || '/shared' || chr(10) || '/eadj1' || chr(10) || '/eadj2' || chr(10) ||
+       '/ecbi1' || chr(10) || '/ecbi2' || chr(10) || '/ecbi3' || chr(10) || '/ecbi4',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (12, 'Request GTI to provision 6 RHEL 9+ VMs in NADC DR (2 PDE, 2 CBIS, 2 DaaS)',
+       NULL,
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 1, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (13, 'Request GTI to provision 4 landing pad servers in NADC DR',
+       NULL,
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (14, 'Request GTI to provision load balancer in NADC DR',
+       NULL,
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (15, 'Provision 7 NAS mounts in NADC DR, guarded by Vormetric',
+  (15, 'Provision 12 NAS mounts in NADC DR, guarded by Vormetric',
+       'We need the following NAS Mounts in NADC DR' || chr(10) || chr(10) ||
+       'Mounts :' || chr(10) || chr(10) ||
+       '/eprod' || chr(10) || '/prod' || chr(10) || '/namer' || chr(10) || '/enamer' || chr(10) ||
+       '/logger' || chr(10) || '/shared' || chr(10) || '/eadj1' || chr(10) || '/eadj2' || chr(10) ||
+       '/ecbi1' || chr(10) || '/ecbi2' || chr(10) || '/ecbi3' || chr(10) || '/ecbi4',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 1, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ── Subtasks: Configuration & Setup (parent=2, IDs 16-18) ────────────────────
--- Order: blueprint NADC hosts → directory scripts → blueprint NADC DR hosts
 
 INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
   (16, 'Run configuration blueprint on NADC hosts (libraries, tools, memory, directory permissions)',
-       NULL,
+       'The configuration Blueprint installs all tools required by our Application.' || chr(10) || chr(10) ||
+       'Python' || chr(10) || 'Perl' || chr(10) || 'Lib-tiff' || chr(10) || 'Vormetric Agent' || chr(10) ||
+       'ControlM Agent' || chr(10) || 'Oracle Thick Client' || chr(10) || 'EPV' || chr(10) ||
+       'ReflectionX Libraries' || chr(10) || 'Dynatrace' || chr(10) ||
+       'Resizes home directory to allocate 64GB',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 2, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (17, 'Run directory creation scripts for the NFS mounts on both Primary and DR',
-       'Today we have multiple NAS Mounts , once we have onboarded the NAS mounts to our hosts. We need to ensure that we have similar directory setup as SALEM created on both NADC Primary and DR',
+       'Today we have multiple NAS Mounts , once we have onboarded the NAS mounts to our hosts. We need to ensure that we have similar directory setup as SALEM created on both NADC Primary and DR.' || chr(10) || chr(10) ||
+       'Mounts :' || chr(10) || chr(10) ||
+       '/eprod' || chr(10) || '/prod' || chr(10) || '/namer' || chr(10) || '/enamer' || chr(10) ||
+       '/logger' || chr(10) || '/shared' || chr(10) || '/edaj1' || chr(10) || '/edaj2' || chr(10) ||
+       '/ecbi1' || chr(10) || '/ecbi2' || chr(10) || '/ecbi3' || chr(10) || '/ecbi4',
        1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 2, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (18, 'Run configuration blueprint on NADC DR hosts',
-       NULL,
+       'The configuration Blueprint installs all tools required by our Application.' || chr(10) || chr(10) ||
+       'Python' || chr(10) || 'Perl' || chr(10) || 'Lib-tiff' || chr(10) || 'Vormetric Agent' || chr(10) ||
+       'ControlM Agent' || chr(10) || 'Oracle Thick Client' || chr(10) || 'EPV' || chr(10) ||
+       'ReflectionX Libraries' || chr(10) || 'Dynatrace' || chr(10) ||
+       'Resizes home directory to allocate 64GB',
        1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 2, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
-
--- ── Subtasks: Functional Accounts (parent=3, IDs 19-27) ──────────────────────
-
-INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
-VALUES
-  (19, 'Create DSPT_APPS functional account in NADC',       NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (20, 'Onboard DSPT_APPS to Sofia',                        NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (21, 'Create DSPT_APPS functional account in NADC DR',    NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (22, 'Onboard DSPT_APPS to Sofia (for NADC DR)',          NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (23, 'Create DSPD_APPS_30166 (GOS functional account) in NADC',    NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (24, 'Onboard DSPD_APPS_30166 to Sofia',                  NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (25, 'Create DSPD_APPS_30166 (GOS functional account) in NADC DR', NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (26, 'Onboard DSPD_APPS_30166 to Sofia (for NADC DR)',    NULL, 1, 'NOT_STARTED', 'HIGH',   'PRODUCTION', 3, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (27, 'Functional Account for APP_30165_CRM_TOOLS PeopleSoft',
-       'Create a functional account equivalent of APP_30165_CRM_TOOLS for Peoplesoft Database in NADC',
-       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 3, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
-
--- ── Subtasks: GOS Database Migration (parent=4, IDs 28-33) ───────────────────
-
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
-VALUES
-  (28, 'Provision the GOS production database',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (29, 'Set up functional accounts and keytabs for Kerberos authentication to GOS NADC',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (30, 'DBAs take an export of the current Salem database and import into GOS NADC',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (31, 'DBAs verify permissions, roles, and grants on all database objects in GOS',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (32, 'Set up DB links between PDE and transaction history databases in GOS',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  (33, 'Set up bidirectional GoldenGate replication between Salem and NADC GOS databases',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ── Subtasks: Application Deployment (parent=5, IDs 34-44) ───────────────────
 
-INSERT INTO tasks (id, title, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
   (34, 'Create and update the tnsnames.ora and sqlnet.ora files',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (35, 'Create the jaas.conf file, ensuring it points to the correct Kerberos CC file',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (36, 'Set up .bashrc on all Primary and DR hosts to point to bashrc_custom under shared NFS mount',
-       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 5, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 5, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (37, 'Make sure pde.properties is updated',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (38, 'Make sure bulkprint.properties is updated',
-       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 5, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 5, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (39, 'Update boxes.sh in all Spring Boot applications to add newly provisioned Primary and DR hosts',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (40, 'Configure Jenkins pipeline to deploy to NADC primary hosts',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (41, 'Configure Jenkins pipeline to deploy to NADC DR hosts',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (42, 'Create configuration scripts to update application properties to point to GOS NADC database',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (43, 'Set up SSL certificates for all applications running in NADC',
-       1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 5, 9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       NULL, 1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 5, 9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   (44, 'Share host details and SSL certificates with dependent applications for API calls',
-       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 5, 10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- ── Subtasks: Functional Accounts (parent=3, IDs 19-27, 59-61) ───────────────
+
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+VALUES
+  (19, 'Create DSPT_APPS functional account in NADC',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (20, 'Onboard DSPT_APPS to Sofia',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (21, 'Create DSPT_APPS functional account in NADC DR',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (22, 'Onboard DSPT_APPS to Sofia (for NADC DR)',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (23, 'Create DSPT_APPS_30166 (GOS functional account) in NADC',
+       'This is the App2App functional account that will be used for connecting to the database by all applications',
+       1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (24, 'Onboard DSPD_APPS_30166 to Sofia',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (25, 'Create DSPT_APPS_30166 (GOS functional account) in NADC DR',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (26, 'Onboard DSPT_APPS_30166 to Sofia (for NADC DR)',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, 7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (27, 'Functional Account for APP_30165_CRM_TOOLS PeopleSoft',
+       'Create a functional account equivalent of APP_30165_CRM_TOOLS for Peoplesoft Database in NADC',
+       1, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 3, 8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (59, 'Functional Account DTAAS_30166_PROD For DTAAS',
+       'Functional Account equivalent of DTAAS_30165_PROD in SALEM',
+       1, 'NOT_STARTED', 'MEDIUM', '', 3, 9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (60, 'Functional Account DTAAS_30166_PROD_DR For DTAAS',
+       'Functional Account Equivalent of DTAAS_30165_PROD_DR on Salem For DTAAS.',
+       1, 'NOT_STARTED', 'MEDIUM', '', 3, 10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (61, 'Onboard DTAAS Accounts (DTAAS_30166_PROD & DTAAS_30166_PROD_DR) to Sophia',
+       'This functional account needs to be onboarded to Sophia under PDE (30166) Prod (Env)',
+       1, 'NOT_STARTED', 'MEDIUM', '', 3, 11, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- ── Subtasks: GOS Database Migration (parent=4, IDs 28-33) ───────────────────
+
+INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+VALUES
+  (28, 'Provision the GOS production database',
+       NULL, 1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (29, 'Set up functional accounts and keytabs for Kerberos authentication to GOS NADC',
+       NULL, 1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (30, 'DBAs take an export of the current Salem database and import into GOS NADC',
+       NULL, 1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (31, 'DBAs verify permissions, roles, and grants on all database objects in GOS',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (32, 'Set up DB links between PDE and transaction history databases in GOS',
+       NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 4, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (33, 'Set up bidirectional GoldenGate replication between Salem and NADC GOS databases',
+       NULL, 1, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 4, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ── Subtasks: Access Requests (parent=6, IDs 45-48) ──────────────────────────
--- DTAAS (corrected from DTAS); Inbound Stratus has description; order per updated sheet
 
 INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES
@@ -146,7 +191,6 @@ VALUES
        NULL, 1, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 6, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ── Subtasks: ControlM Migration (parent=7, IDs 49-58) ───────────────────────
--- DSPT_APPS (corrected from DSPD_APPS); new task: Remove Unused Jobs; order updated
 
 INSERT INTO tasks (id, title, description, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
 VALUES

@@ -1,6 +1,6 @@
--- Phase 2 seed data — 4 parent tasks, 21 subtasks = 25 total Phase 2 tasks
+-- Phase 2 seed data — 5 parent tasks, 21 subtasks = 26 total Phase 2 tasks
 -- Plus 4 Phase 2 external prerequisites
--- Source: user-provided dry-run task list, 2026-07-20
+-- Last updated from: nadc-migration-tasks-2026-07-21.xlsx
 
 -- ── Phase 2 External Prerequisites ────────────────────────────────────────────
 
@@ -10,7 +10,7 @@ INSERT INTO phase_external_deps (phase, name, status) VALUES
   (2, 'Data has been loaded from Salem to GOS DB in NADC', 'PENDING'),
   (2, 'Bidirectional replication between Salem and NADC is turned OFF (MANDATORY)', 'PENDING');
 
--- ── Parent tasks (phase=2, IDs 62-65) ─────────────────────────────────────────
+-- ── Parent tasks (phase=2, IDs 62-65, 92) ─────────────────────────────────────
 
 INSERT INTO tasks (id, title, description, phase, status, priority, environments, sort_order, created_at, last_updated)
 VALUES
@@ -28,7 +28,16 @@ VALUES
 
   (65, 'SFTP Tests',
        'Test SFTP connectivity to Stratus via nightly electronic reporting ControlM jobs. Coordinate with Stratus to ensure test files are discarded; order date can be adjusted.',
-       2, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+       2, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+  (92, 'MyAccess API Connectivity Test',
+       'Provisioning to PDE is controlled via a MyTech-hub request, with the request being provisioned via MyAccess. ' || chr(10) || chr(10) ||
+       'MyAccess reaches PDE APIs via a Load Balancer. We need to switch the Load Balancer configuration to point to NADC. GLB : pde.db.jpmchase.net' || chr(10) || chr(10) ||
+       'MyAccess team should be able to do a /ping test and get a successful 200-OK response. ',
+       2, 'NOT_STARTED', 'MEDIUM', 'PRODUCTION', 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+UPDATE tasks SET notes = 'Needs a switch in Load Balancer configuration.' || chr(10) || 'FQDN : pde.db.jpmchase.net'
+WHERE id = 92;
 
 -- ── Subtasks: Core Functionality (parent=62, IDs 66-79) ──────────────────────
 
@@ -45,10 +54,10 @@ VALUES
        NULL, 2, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 62, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 
   (69, 'Step 4: Bring up all PDE jobs in NADC by enabling the STAT conditions',
-       NULL, 2, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 62, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-
-  (70, 'Step 5: Run the delete script via the DATAFIX ControlM job',
-       NULL, 2, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 62, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+       'The jobs that we should be targeting ' || chr(10) ||
+       '-PdeD_FwaForceLoadMatchCyclic' || chr(10) ||
+       '-PdeD_FwaPdeProcQueueCyclic',
+       2, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 62, 3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 
   (71, 'Step 6: Copy the files to /prod/confirm directory using WGET',
        NULL, 2, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 62, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -76,6 +85,15 @@ VALUES
 
   (79, 'Step 14: Run LD_TMP_PDE; validate record and match actions move to LD_TMP_PDE for all three files',
        NULL, 2, 'NOT_STARTED', 'HIGH', 'PRODUCTION', 62, 13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- Step 5 inserted separately because it has both description and notes
+
+INSERT INTO tasks (id, title, description, notes, phase, status, priority, environments, parent_id, sort_order, created_at, last_updated)
+VALUES
+  (70, 'Step 5: Run the delete script via the DATAFIX ControlM job',
+       'Use the controlM job : PMMS1_30166Pde0_Execute_Datafix_Sql to run the delete script prepared in Step 2.',
+       'PMMS1_30166Pde0_Execute_Datafix_Sql',
+       2, 'NOT_STARTED', 'CRITICAL', 'PRODUCTION', 62, 4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- ── Subtasks: PDE UI Screens Test (parent=63, IDs 80-83) ─────────────────────
 
@@ -126,4 +144,4 @@ INSERT INTO task_dependencies (task_id, depends_on_id) VALUES (65, 62); -- SFTP 
 
 -- ── Reset sequence past all explicitly seeded IDs ─────────────────────────────
 
-ALTER TABLE tasks ALTER COLUMN id RESTART WITH 87;
+ALTER TABLE tasks ALTER COLUMN id RESTART WITH 93;

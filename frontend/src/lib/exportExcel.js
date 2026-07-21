@@ -8,12 +8,11 @@ const STATUS_LABEL = {
   SKIPPED:      'Skipped',
 }
 
-function flattenTasks(tasks, phase) {
+function flattenTasks(tasks) {
   const rows = []
 
   for (const root of tasks) {
     rows.push({
-      Phase:        `Phase ${phase}`,
       Category:     root.title,
       'Sub-Category': '',
       Title:        root.title,
@@ -29,7 +28,6 @@ function flattenTasks(tasks, phase) {
 
     for (const sub of root.subtasks ?? []) {
       rows.push({
-        Phase:        `Phase ${phase}`,
         Category:     root.title,
         'Sub-Category': '',
         Title:        sub.title,
@@ -45,7 +43,6 @@ function flattenTasks(tasks, phase) {
 
       for (const subsub of sub.subtasks ?? []) {
         rows.push({
-          Phase:        `Phase ${phase}`,
           Category:     root.title,
           'Sub-Category': sub.title,
           Title:        subsub.title,
@@ -80,33 +77,35 @@ const STATUS_FILL = {
   'Not Started': 'FF374151',
 }
 
-function applyStyles(ws, rows) {
-  const cols = ['A','B','C','D','E','F','G','H','I','J','K','L']
+// Columns: A=Category B=Sub-Category C=Title D=Level E=Priority F=Status
+//          G=Assigned To H=Environments I=Description J=Notes K=Last Updated
+const COLS = ['A','B','C','D','E','F','G','H','I','J','K']
 
-  // Header row style
-  cols.forEach(c => {
+function applyStyles(ws, rows) {
+  // Header row
+  COLS.forEach(c => {
     const cell = ws[`${c}1`]
     if (!cell) return
     cell.s = {
-      font:    { bold: true, color: { rgb: 'FFFFFFFF' } },
-      fill:    { fgColor: { rgb: 'FF1E293B' } },
-      border:  { bottom: { style: 'thin', color: { rgb: 'FF334155' } } },
+      font:      { bold: true, color: { rgb: 'FFFFFFFF' } },
+      fill:      { fgColor: { rgb: 'FF1E293B' } },
+      border:    { bottom: { style: 'thin', color: { rgb: 'FF334155' } } },
       alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
     }
   })
 
   rows.forEach((row, i) => {
-    const r = i + 2 // 1-indexed + header
+    const r = i + 2
     const isCategory = row.Level === 'Category'
     const isSub      = row.Level === 'Sub-Task'
 
-    cols.forEach(c => {
+    COLS.forEach(c => {
       const cell = ws[`${c}${r}`]
       if (!cell) return
       cell.s = {
         font:      { bold: isCategory, color: { rgb: isCategory ? 'FFFFFFFF' : (isSub ? 'FF94A3B8' : 'FFE2E8F0') } },
         fill:      { fgColor: { rgb: isCategory ? 'FF0F172A' : (isSub ? 'FF1E293B' : 'FF111827') } },
-        alignment: { vertical: 'center', wrapText: c === 'J' || c === 'K' },
+        alignment: { vertical: 'center', wrapText: c === 'I' || c === 'J' },
         border: {
           bottom: { style: 'thin', color: { rgb: 'FF1F2937' } },
           right:  { style: 'thin', color: { rgb: 'FF1F2937' } },
@@ -114,34 +113,25 @@ function applyStyles(ws, rows) {
       }
     })
 
-    // Priority cell (col F = index 5 → F)
-    const prioCell = ws[`F${r}`]
+    // Priority cell (col E)
+    const prioCell = ws[`E${r}`]
     if (prioCell && PRIORITY_FILL[row.Priority]) {
       prioCell.s = { ...prioCell.s, font: { bold: true, color: { rgb: 'FF000000' } }, fill: { fgColor: { rgb: PRIORITY_FILL[row.Priority] } } }
     }
 
-    // Status cell (col G)
-    const statusCell = ws[`G${r}`]
+    // Status cell (col F)
+    const statusCell = ws[`F${r}`]
     if (statusCell && STATUS_FILL[row.Status]) {
       statusCell.s = { ...statusCell.s, font: { bold: false, color: { rgb: 'FFFFFFFF' } }, fill: { fgColor: { rgb: STATUS_FILL[row.Status] } } }
     }
   })
 }
 
-export function exportTasksToExcel(tasks1, tasks2, tasks3 = []) {
-  const wb = XLSX.utils.book_new()
+function buildSheet(tasks) {
+  const rows = flattenTasks(tasks)
+  const ws = XLSX.utils.json_to_sheet(rows)
 
-  const allRows = [
-    ...flattenTasks(tasks1, 1),
-    ...flattenTasks(tasks2, 2),
-    ...flattenTasks(tasks3, 3),
-  ]
-
-  const ws = XLSX.utils.json_to_sheet(allRows)
-
-  // Column widths
   ws['!cols'] = [
-    { wch: 10 },  // Phase
     { wch: 30 },  // Category
     { wch: 28 },  // Sub-Category
     { wch: 55 },  // Title
@@ -155,16 +145,29 @@ export function exportTasksToExcel(tasks1, tasks2, tasks3 = []) {
     { wch: 14 },  // Last Updated
   ]
 
-  // Row heights
-  ws['!rows'] = [{ hpt: 22 }] // header
-  allRows.forEach((_, i) => { ws['!rows'][i + 1] = { hpt: 18 } })
+  ws['!rows'] = [{ hpt: 22 }]
+  rows.forEach((_, i) => { ws['!rows'][i + 1] = { hpt: 18 } })
 
-  // Freeze header row
   ws['!freeze'] = { xSplit: 0, ySplit: 1, topLeftCell: 'A2', activePane: 'bottomLeft' }
 
-  applyStyles(ws, allRows)
+  applyStyles(ws, rows)
+  return ws
+}
 
-  XLSX.utils.book_append_sheet(wb, ws, 'Migration Tasks')
+export function exportTasksToExcel(tasks1, tasks2, tasks3 = []) {
+  const wb = XLSX.utils.book_new()
+
+  const phases = [
+    { label: 'Phase 1', tasks: tasks1 },
+    { label: 'Phase 2', tasks: tasks2 },
+    { label: 'Phase 3', tasks: tasks3 },
+  ]
+
+  for (const { label, tasks } of phases) {
+    if (tasks?.length > 0) {
+      XLSX.utils.book_append_sheet(wb, buildSheet(tasks), label)
+    }
+  }
 
   const date = new Date().toISOString().slice(0, 10)
   XLSX.writeFile(wb, `nadc-migration-tasks-${date}.xlsx`)

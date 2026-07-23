@@ -54,6 +54,10 @@ export const adminApi = {
   reset: () => apiFetch('/admin/reset', { method: 'DELETE' }),
   resetReload: () => apiFetch('/admin/reset-reload', { method: 'POST' }),
   export: () => apiFetch('/admin/export'),
+  syncTasks: (phase, tasks) => apiFetch('/admin/sync-tasks', {
+    method: 'POST',
+    body: JSON.stringify({ phase, tasks }),
+  }),
 }
 
 export const userApi = {

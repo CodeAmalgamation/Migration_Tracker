@@ -1,6 +1,9 @@
 package com.nadc.tracker.controller;
 
+import com.nadc.tracker.dto.TaskSyncRequest;
+import com.nadc.tracker.dto.TaskSyncResult;
 import com.nadc.tracker.dto.UploadResult;
+import com.nadc.tracker.service.TaskSyncService;
 import com.nadc.tracker.service.TemplateService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +19,11 @@ import java.util.Map;
 public class AdminController {
 
     private final TemplateService templateService;
+    private final TaskSyncService taskSyncService;
 
-    public AdminController(TemplateService templateService) {
+    public AdminController(TemplateService templateService, TaskSyncService taskSyncService) {
         this.templateService = templateService;
+        this.taskSyncService = taskSyncService;
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -44,5 +49,10 @@ public class AdminController {
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_JSON)
             .body(templateService.exportAll());
+    }
+
+    @PostMapping("/sync-tasks")
+    public ResponseEntity<TaskSyncResult> syncTasks(@RequestBody TaskSyncRequest request) {
+        return ResponseEntity.ok(taskSyncService.sync(request));
     }
 }
